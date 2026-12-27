@@ -2,61 +2,50 @@
 
 # AutoPause
 
-AutoPause pauses selected media players when another Windows app produces sound, then resumes them after a quiet interval. For example, it can pause a Firefox video while someone speaks in Discord.
+AutoPause pauses selected media when another app produces sound, then resumes it after a quiet interval. For example, pause Firefox while someone speaks in Discord.
 
-## Getting started
+## Run on Windows
 
-Use Windows 10 version 2004 or later on x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). If you have the published build, launch `AutoPause.exe`. To run from source, install the .NET 10 SDK and run `dotnet run`. The app adds no drivers or virtual audio devices.
+Download **AutoPause.exe** from [Releases](https://github.com/MalteBahr/AutoPause/releases). Quit any older instance from its tray menu first. The native x64 build targets Windows 10 version 2004 or later. No installer, .NET, WebView2 or separate Visual C++ redistributable is required.
 
-## Normal setup
+1. Start playback so Windows exposes your audio and media sessions.
+2. Select triggering apps under **Sources** and controllable apps under **Players**. Type to filter and use the mouse wheel to scroll.
+3. Adjust the peak threshold, minimum detection duration and resume delay under **Timing**. Sampling is approximately every 40 ms.
+4. Close the window to keep monitoring in the tray. Click the tray icon to reopen. Use **Quit AutoPause** to exit.
 
-Start media, then select audio-producing apps in Sources and controllable apps in Players. Saved choices return when sessions reappear. Browsers can group multiple tabs. A selected source above threshold is protected from pausing itself. Windows media controls vary by app. Classic Winamp also supports window commands.
+Existing settings carry over from the first alpha. Enable **Start with Windows** in Settings to register the new executable if its path changed. This writes the current user's AutoPause Run entry.
 
-Timing controls the peak percentage, continuous detection duration and quiet delay. Sampling is about 40 ms, with additional player and device latency. AutoPause checks the media title before resuming when available. It cannot reliably distinguish a manual pause on the same title.
+Windows media support varies. Browser sessions can cover multiple tabs. A triggering app above threshold is protected from pausing itself. AutoPause checks the media title before resuming when available. It cannot reliably distinguish a manual pause on the same title. Classic Winamp uses playlist position.
 
-Closing hides the window. Double-click the tray icon to reopen. Start with Windows registers the current executable in the current user Run key. Toggle again after moving the executable. Settings are in %LOCALAPPDATA%\AutoPause\settings.json.
+## Optional audio isolation
 
-## Check before adding a device
+Start with direct monitoring. If a quiet source reacts to another app, open **Check loopback**. Keep the source connected but quiet and play varied sound in another app on the same device. The eight-second check suspends auto-pause and resumes held media. Correlated peaks suggest possible loopback, but unrelated simultaneous sounds can cause false positives.
 
-Use direct monitoring first. Most apps do not need isolation. If a quiet source triggers pauses during playback elsewhere, select Check loopback. Keep the source session connected but quiet and play varied audio in the reference app on the same endpoint. The eight-second check suspends auto-pause, resumes auto-paused media and compares numeric peaks. Normal monitoring resumes automatically. It does not change settings.
+If isolation is necessary, keep media on normal speakers and follow these steps.
 
-A strong correlation with repeated above-threshold peaks suggests a possible mirror. Independent simultaneous sounds can cause false positives. A silent or disconnected reference, short playback, delay or already separated devices may be inconclusive. Repeat with the source quiet. No triggering overlap only applies to the tested interval and level.
+1. In **Settings**, choose a spare playback device as the dedicated output. With one output, an optional [VB-CABLE](https://vb-audio.com/Cable/) setup guide is available. AutoPause does not install drivers.
+2. Forward to your normal speakers or headphones. Select the affected apps under **Isolate apps** and enable them under **Sources**.
+3. Select that same dedicated output in each affected app or the Windows mixer. For VB-CABLE use CABLE Input. Green meter readings are monitored. Amber indicates a stronger signal outside the selected route.
 
-When only one output is detected the optional guide opens in Settings. If isolation is needed, follow the official instructions at https://vb-audio.com/Cable/ and reboot. Keep Windows default playback on normal speakers. Use CABLE Input for playback in isolated apps and as the dedicated output here. AutoPause uses Windows render loopback and does not require the CABLE Output recording endpoint. Detection uses device names, so renamed devices may need manual selection. No driver is bundled, downloaded or installed by AutoPause.
-
-## Isolating apps that mirror speaker audio
-
-Fresh installations monitor all outputs. Previous dedicated Discord settings are retained. The app can forward one shared dedicated output to another existing output. No audio files are saved.
-
-1. In Settings choose a spare playback device under Dedicated output. Use a device separate from your normal speakers. If you have only one device, leave the relay off.
-2. Select your headphones or speakers under Forward to. Default follows the Windows multimedia default. Using the same endpoint for both is blocked.
-3. Under Isolate sources enable any apps that should be measured only on the dedicated device. Enable their Sources switches separately.
-4. In each isolated app or the Windows volume mixer, manually select the dedicated device as its output. Leave media players on your regular speakers.
-5. Check the relay banner and source labels. Green shows monitored audio. Amber shows a stronger signal outside the selected route. Hover for levels. A listed session may be idle.
-
-Windows loopback forwards the entire device mix, including unrelated apps. An attached physical receiver may hear it too. Forwarding adds latency and continues when monitoring is switched off. To undo, set the apps back to normal speakers first, then choose Off in Settings. Quitting stops the relay. Device lists refresh automatically. A missing route never silently switches an isolated app to all outputs.
+The relay forwards the entire dedicated mix, including unrelated audio. Attached receivers may hear it. Forwarding adds latency and continues when monitoring is off. Restore apps to their usual outputs before disabling the relay or quitting.
 
 ## Privacy
 
-Audio monitoring reads Windows session peak levels. The optional relay buffers the entire selected output in memory. AutoPause does not save audio or send telemetry. It reads app names, local executable icons, device identifiers and media titles for local use. WebView2 stores its profile and AutoPause saves preferences under `%LOCALAPPDATA%\AutoPause`. The optional driver download link opens the vendor website in your browser.
+The app reads session peak levels, process names, local app icons, device identifiers and media metadata. Relay audio is buffered in memory. AutoPause saves preferences in `%LOCALAPPDATA%\AutoPause\settings.json`. It does not record audio files or send telemetry.
 
-Review screenshots, diagnostic output and settings before sharing them. They may identify devices, installed applications or local accounts.
+## Build and test
 
-## Build and verification
-
-With the .NET 10 SDK on Windows, run these PowerShell commands from the repository root.
+Install Visual Studio 2022 or newer with the x64 C++ desktop tools, a recent Windows SDK and C++/WinRT headers. From the repository root in PowerShell, run
 
 ```powershell
-dotnet restore --locked-mode
-dotnet publish -c Release --no-restore -o dist
-$process = Start-Process .\dist\AutoPause.exe -ArgumentList '--smoke' -Wait -PassThru
-if ($process.ExitCode -ne 0) { throw 'AutoPause smoke test failed' }
+.\native\build.cmd
+if ($LASTEXITCODE) { throw 'Build failed' }
+$p = Start-Process .\dist\AutoPause.exe -ArgumentList '--smoke' -Wait -PassThru
+if ($p.ExitCode) { throw 'Smoke test failed' }
 ```
 
-The smoke test checks the embedded interface, audio discovery, app selection and simulated routing cases without sending media controls or starting the relay. It uses default settings and does not export a screenshot or device catalog. The published executable includes .NET. See [Third-party notices](THIRD_PARTY_NOTICES.md) before distributing builds.
-
-Testing has been limited to one Windows 10 x64 computer. Live calls, physical hot-plugging, Bluetooth profile changes, exclusive-mode audio, Windows 11 and third-party virtual audio drivers still need broader testing.
+The smoke test checks session discovery, simulated timing and isolation, loopback analysis, offscreen rendering and picker behavior without controlling playback or starting a relay. Hardware routing and live calls need separate testing.
 
 ## License
 
-AutoPause is available under the [MIT License](LICENSE). Dependencies retain their own [licenses and notices](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE)
