@@ -1,0 +1,201 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f8f5;color:#20211f;font:14px "Segoe UI Variable Text","Segoe UI",sans-serif;--accent:#eb5028;--line:#e4e4df;user-select:none}
+button,input,select{font:inherit;color:inherit}button{border:none;background:none;cursor:pointer;padding:0}button:hover{filter:brightness(.91)}:focus-visible{outline:2px solid #e85832;outline-offset:3px}
+main{max-width:980px;margin:auto;padding:0 4.5%}header,section,.row,.line,nav,footer,.brand,.switch,.small{display:flex;align-items:center}header,footer,.line{justify-content:space-between}
+header{height:74px}.brand{font-size:22px;font-weight:700;letter-spacing:-1px;gap:10px}.brand svg{background:#ff5931;border-radius:10px;width:33px;height:33px;padding:6px}
+.switch{gap:10px;font-weight:600;font-size:13px}.switch i{display:block;width:38px;height:22px;background:#c7c7c1;border-radius:15px;padding:3px;transition:.18s}.switch i:before{display:block;content:'';background:white;border-radius:50%;width:16px;height:16px;box-shadow:0 1px 3px #0002;transition:.18s}.switch[aria-checked=true] i{background:var(--accent)}.switch[aria-checked=true] i:before{transform:translateX(16px)}
+.hero{background:radial-gradient(ellipse at 85% 130%,#622717,transparent 58%),#1c1c1c;border-radius:22px;color:white;height:166px;position:relative;overflow:hidden;padding:24px 27px;display:flex;flex-direction:column;justify-content:space-between}
+canvas{mask-image:linear-gradient(90deg,transparent 35%,#0003 52%,black 68%);position:absolute;inset:0;width:100%;height:100%}.hero>*:not(canvas){position:relative}.small{font:600 10.5px "Segoe UI";letter-spacing:1.55px;gap:8px;color:#dedbd8;text-transform:uppercase}.small b{background:#ff7147;box-shadow:0 0 0 4px #ff744421;width:7px;height:7px;border-radius:50%}
+h1{font-size:clamp(26px,4.9vw,40px);font-weight:550;letter-spacing:-1.6px;margin:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80%}
+#summary{color:#d2cfcb;font-size:13px}.hero .line{justify-content:start;gap:12px}.hero em{font-style:normal;color:#817a76}
+nav{gap:27px;border-bottom:1px solid #ddded8;margin:14px 0 20px;overflow:auto}nav button{white-space:nowrap;color:#72736f;padding:14px 0;font-weight:600;border-bottom:2px solid transparent;display:flex;align-items:center;gap:7px}nav button.active{color:#20211f;border-color:#ef542d}nav span{font-size:11px;border-radius:6px;background:#e9e9e4;padding:2px 6px}nav .active span{color:#b63814;background:#ffe5da}
+section{justify-content:space-between;margin-bottom:14px}h2{font-size:20px;letter-spacing:-.6px;margin:0 0 4px;font-weight:650}p{margin:0;color:#6b6d69;font-size:13px;line-height:1.55}
+#search{background:white;border:1px solid #ddded8;width:142px;padding:9px 10px;border-radius:10px;font-size:13px}
+#list,.box{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 2px 4px #2c231405}
+#list{max-height:302px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d6d6d1 transparent}
+.row{height:60px;margin:0 18px;gap:14px}.row+.row,.setting+.setting{border-top:1px solid #efefec}.row img,.fallback{width:26px;height:26px;object-fit:contain}.fallback{display:grid;place-items:center;background:#efefeb;border-radius:8px;font-weight:600}.name{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meter{width:36%;height:15px;background:#ecece8;mask:repeating-linear-gradient(90deg,black 0 3px,transparent 3px 6px)}.meter div{height:100%;background:#20aa82;transition:width .08s;width:0}.value{width:60px;text-align:right;font-size:12px;color:#636560;font-variant-numeric:tabular-nums}.row .switch{padding-left:6px}
+footer{padding:17px 1px;color:#74756f;font-size:12px;gap:10px}footer button{font-weight:600}footer button:hover{color:var(--accent)}.key{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 5px 1px 0}.setting{padding:19px 0;margin:0 22px}.setting strong{font-weight:600}.setting output{font-variant-numeric:tabular-nums;background:#fff0e9;color:#b83816;padding:4px 9px;border-radius:6px}input[type=range]{width:100%;accent-color:var(--accent);margin:14px 0 0}select{width:100%;margin-top:8px;background:#fafaf8;border:1px solid #deded8;padding:9px;border-radius:9px}
+[hidden]{display:none!important}@media(max-width:620px){nav{gap:17px}.meter{width:25%}.row{gap:9px;margin:0 12px}#search{width:110px}.hero{height:145px}main{padding:0 3%}}
+#relayInfo{width:100%;margin-top:12px;padding:10px 14px;text-align:left;background:#e5f4ec;color:#106345;border-radius:10px;font-size:12px;overflow-wrap:anywhere}
+#relayInfo.warn{background:#ffecd5;color:#8f4316}.setting label{display:block;font-weight:600;margin:14px 0 8px}.setting select{font-weight:400}.device{font-size:11px;display:block;color:#73736b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:400}
+#isolation .row{margin:0}.setting p{margin-top:6px}
+summary{cursor:pointer;font-weight:600}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair label{min-width:0}.action{margin:10px 8px 0 0;background:#252523;border-radius:9px;color:white;font-size:13px;font-weight:600;padding:10px 14px}.action:disabled{opacity:.5;cursor:default}
+#guide{background:#f7f7f4;padding:14px;border-radius:12px;margin:12px 0}ol{line-height:1.55;padding-left:22px;font-size:13px}li+li{margin-top:7px}#result{color:#92401b;font-weight:600}#checkLink{color:#af3718;font-weight:600;margin-right:10px}
+</style>
+<main><header><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"><path d="M2 11v2M6 8v8M10 5v14M14 5v14M18 8v8M22 11v2"/></svg>AutoPause</div><button id="power" class="switch" role="switch" aria-checked="true">Monitoring<i></i></button></header>
+<div class="hero"><canvas id="wave"></canvas><div class="small"><b></b><span id="state">Audio monitor</span></div><h1 id="headline">Listening</h1><div id="summary" class="line"></div></div>
+<button id="relayInfo" hidden></button><nav><button class="active">Sources <span></span></button><button>Players <span></span></button><button>Timing</button><button>Settings</button></nav>
+<section><div><h2 id="heading"></h2><p id="subtitle"></p></div><input type="search" id="search" placeholder="Search apps" aria-label="Search apps"></section>
+<div id="list"></div><div class="box" id="timing" hidden></div>
+<div class="box" id="settings" hidden>
+<div class="setting"><strong>Do I need isolation?</strong>
+<p>Start with direct monitoring. Most apps only need a Sources switch. If a quiet app triggers pauses when another app plays, check for loopback before adding a device.</p>
+<details id="diagnostic"><summary style="margin-top:12px">Check for loopback</summary>
+<p>Keep the source connected but quiet. Play varied audio in a different app on the same output. Auto-pause is suspended for eight seconds and any auto-paused media resumes. Only meter levels are compared.</p>
+<div class="pair"><label>Quiet source<select id="quiet"></select></label><label>Playing app<select id="playing"></select></label></div>
+<button id="probe" class="action">Run 8-second check</button><p id="result" aria-live="polite"></p></details></div>
+<div class="setting"><strong>Choose a monitoring mode</strong><p id="advice"></p>
+<details id="guide"><summary>Virtual audio setup</summary>
+<p>Optional for apps with confirmed overlap and no spare output. AutoPause does not install drivers.</p>
+<ol><li>Get VB-CABLE for Windows from VB-Audio. Extract the ZIP, run the matching setup as administrator and restart Windows.</li>
+<li>Keep your normal speakers as the Windows default. Choose CABLE Input as the dedicated playback output below. CABLE Output is the recording side and is not needed here.</li>
+<li>Forward to your speakers. Enable isolation only for affected apps, then set their playback output to CABLE Input. Leave other players on speakers.</li>
+<li>Check the source meters. To undo, restore each app to Default before switching off forwarding.</li></ol>
+<button class="action" id="cable">Open VB-Audio website</button><button class="action" id="useCable" hidden>Use CABLE Input</button></details>
+<strong>Output relay</strong><p>AutoPause uses Windows loopback to forward the entire mix of an existing output. No drivers or virtual devices are installed. Audio stays in memory.</p>
+<label>Dedicated output<select id="route"></select></label>
+<label>Forward to<select id="destination"></select></label>
+<p>Keep media on your normal speakers. The dedicated output can still play through attached hardware. Forwarding continues when monitoring is off and stops on quit.</p></div>
+<div class="setting"><strong>Isolate sources</strong><p>Choose apps below, then change their output in the app or Windows volume mixer to the dedicated device. Enable detection separately on Sources. Other apps are monitored on all outputs.</p><button class="action" id="mixer">Open Windows volume mixer</button><div id="isolation"></div></div>
+<div class="setting line"><strong>Start with Windows</strong><button class="switch" id="startup" role="switch" aria-label="Start with Windows"><i></i></button></div></div>
+<footer><div id="legend"><i class="key" style="background:#20aa82"></i>Monitored audio &nbsp; &nbsp; <i class="key" style="background:#ed9d24"></i>Outside isolated output</div><div><button id="checkLink">Check loopback</button><button id="exit">Quit AutoPause</button></div></footer></main>
+<script>window.onerror=(msg,url,line)=>{document.body.innerText=msg+" "+line}</script><script>
+const icons=Object.create(null), $=id=>document.getElementById(id), send=(type,props={})=>chrome.webview.postMessage({type,...props});
+let cfg,tab=0,apps=[[],[]],rows=[],on=true,amplitude=0,samples=Array(100).fill(0);
+const names=['Sources','Players'],buttons=[...document.querySelectorAll('nav button')];
+function summary(){
+ names.forEach((key,i)=>buttons[i].firstElementChild.textContent=apps[i].filter(n=>cfg[key].includes(n)).length);
+ $('summary').innerHTML=cfg.Level+'% threshold <em>/</em> '+cfg.Duration+' ms detection <em>/</em> '+cfg.Delay+' ms resume';
+}
+function save(){summary();send('save',{cfg})}
+function toggle(el,enabled,action){
+ el.setAttribute('aria-checked',enabled);el.onclick=()=>{enabled=!enabled;el.setAttribute('aria-checked',enabled);action(enabled)}
+}
+function drawList(){
+ if(tab>1)return;
+ let selected=cfg[names[tab]],query=$('search').value.toLowerCase(),list=$('list');
+ list.replaceChildren();rows=[];
+ for(let name of apps[tab]){
+  if(!name.toLowerCase().includes(query))continue;
+  let row=document.createElement('div');row.className='row';
+  row.innerHTML='<div class="fallback"></div><div class="name"></div>'+(tab?'':'<div class="meter"><div></div></div><div class="value">0%</div>')+'<button class="switch" role="switch"><i></i></button>';
+  if(icons[name]){let img=new Image();img.src=icons[name];row.firstChild.replaceWith(img)}else row.firstChild.textContent=name=='Winamp'?'⚡':name[0];
+  let label=row.querySelector('.name');label.textContent=name;
+  if(!tab)label.append(deviceLabel(name));
+  let button=row.lastChild;button.setAttribute('aria-label',name);
+  toggle(button,selected.includes(name),v=>{if(v)selected.push(name);else selected.splice(selected.indexOf(name),1);save()});
+  list.append(row);
+  if(!tab)rows.push({name,row,bar:row.querySelector('.meter div'),value:row.querySelector('.value'),peak:0});
+ }
+ if(!list.children.length)list.innerHTML='<div class="row">No matching apps. Start playback to discover more.</div>';
+}
+buttons.forEach((b,i)=>b.onclick=()=>{
+ tab=i;buttons.forEach(k=>k.classList.toggle('active',k===b));
+ $('heading').textContent=['Listen to','Pause media in','Detection & playback','Audio routing'][i];
+ $('subtitle').textContent=['Running apps with audio sessions. Preferences are remembered when apps close.','Live Windows media sessions. An active source will not pause itself.','Adjust when playback pauses and resumes.','Choose how audio reaches your speakers.'][i];
+ $('search').value='';$('search').hidden=$('list').hidden=i>1;$('legend').style.visibility=i?'hidden':'visible';
+ $('timing').hidden=i!==2;$('settings').hidden=i!==3;drawList()
+});
+let devices={Outputs:{},Locations:{},DefaultId:'',RelayStatus:'Checking outputs'};
+function deviceLabel(name){
+ let el=document.createElement('span');el.className='device';
+ let ids=devices.Locations[name]||[],isolated=cfg.Route&&cfg.Isolated.includes(name);
+ let actual=ids.map(id=>devices.Outputs[id]||'Unknown').join(', ')||'No audio session';
+ el.textContent=isolated&&ids.includes(cfg.Route)?'Only '+devices.Outputs[cfg.Route]:(isolated?'Check output / ':'')+actual;
+ el.title=el.textContent+' | Windows sessions: '+actual;return el
+}
+let lastAdvice='',checking=false;
+function prepareCheck(){
+ for(let [key,preferred] of [['quiet',cfg.Sources],['playing',cfg.Players]]){
+  let el=$(key),prev=el.value,options=apps[0].filter(n=>key=='quiet'||n!=$('quiet').value);
+  el.replaceChildren();
+  for(let n of options)el.add(new Option(n,n));
+  el.value=options.includes(prev)?prev:options.find(n=>preferred.includes(n))||options[0]||'';
+  el.disabled=checking||!options.length;
+ }
+ $('probe').disabled=!checking&&(!$('quiet').value||!$('playing').value);
+ if($('probe').disabled)$('result').textContent='Start audio sessions in two different apps to compare them.';
+ else if(!checking&&$('result').textContent.startsWith('Start audio sessions'))$('result').textContent='';
+}
+function guidance(d){
+ let entries=Object.entries(d.Outputs);
+ let cable=entries.find(([id,n])=>/\bcable[ -]?(?:[a-d] )?input\b/i.test(n)&&/vb.audio/i.test(n));
+ let single=entries.length==1&&!cable;
+ let advice=!entries.length?'No active playback outputs. Connect speakers or headphones first.':
+ cfg.Route?'Isolation is configured. Other apps continue using direct monitoring.':
+ single?'Only one output detected. Use direct monitoring unless a loopback check suggests isolation.':
+ cable?'VB-CABLE detected. Direct monitoring is still available.':
+ 'Multiple outputs detected. If needed, use a spare output or follow the virtual setup.';
+ $('advice').textContent=advice;
+ if(lastAdvice!==advice){$('guide').open=!cfg.Route&&(single||!!cable);lastAdvice=advice}
+ $('useCable').hidden=!cable;
+ if(cable){
+  $('useCable').disabled=cable[0]==(cfg.Destination||d.DefaultId)||!d.Outputs[cfg.Destination||d.DefaultId];
+  $('useCable').textContent=$('useCable').disabled?'Select separate speakers first':'Use '+cable[1];
+  $('useCable').onclick=()=>{$('route').value=cable[0];$('route').onchange()}
+ }
+}
+function routing(){
+ let d=devices;prepareCheck();guidance(d);
+ for(let key of ['Route','Destination']){
+ let el=$(key.toLowerCase());el.replaceChildren();
+ el.add(new Option(key=='Route'?'Off - monitor all outputs':'Default - '+(d.Outputs[d.DefaultId]||'Unavailable'),''));
+ for(let [id,name] of Object.entries(d.Outputs))el.add(new Option(name,id));
+ if(cfg[key]&&!d.Outputs[cfg[key]])el.add(new Option('Device unavailable',cfg[key]));
+ el.value=cfg[key];el.onchange=()=>{cfg[key]=el.value;devices.RelayStatus=cfg.Route?'Updating':'Off';save();routing();drawList()}
+ }
+ $('destination').disabled=!cfg.Route;
+ let info=$('relayInfo');info.hidden=!cfg.Route;
+ info.className=d.RelayStatus=='Forwarding'?'':'warn';
+ info.textContent='Relay / '+d.RelayStatus+'   |   '+(d.Outputs[cfg.Route]||'Unavailable')+'  \u2192  '+(d.Outputs[cfg.Destination||d.DefaultId]||'Unavailable');
+ let box=$('isolation');box.replaceChildren();
+ for(let name of new Set([...apps[0],...cfg.Isolated])){
+ let row=document.createElement('div');row.className='row';
+ let label=document.createElement('div');label.className='name';label.textContent=name;label.append(deviceLabel(name));
+ let button=document.createElement('button');button.className='switch';button.innerHTML='<i></i>';button.setAttribute('role','switch');button.setAttribute('aria-label','Isolate '+name);button.disabled=!cfg.Route;
+ toggle(button,cfg.Isolated.includes(name),v=>{cfg.Isolated=cfg.Isolated.filter(n=>n!==name);if(v)cfg.Isolated.push(name);save();routing();drawList()});
+ row.append(label,button);box.append(row)
+ }
+ if(!cfg.Route)box.textContent='Select a dedicated output to enable isolation.';else if(!box.children.length)box.textContent='Start audio in an app to add it here.';
+}
+function init(d){
+ cfg=d.cfg;on=d.Enabled;
+ toggle($('power'),on,v=>{on=v;send('monitor',{on:v})});toggle($('startup'),d.auto,v=>send('startup',{on:v}));
+ for(let [key,label,min,max,step,unit] of [['Level','Detection level',.1,100,.1,'%'],['Duration','Detection duration',0,2000,25,' ms'],['Delay','Resume delay',0,5000,50,' ms']]){
+ let r=document.createElement('div');r.className='setting';r.innerHTML='<div class="line"><strong>'+label+'</strong><output></output></div><input type="range">';
+ let input=r.lastChild;Object.assign(input,{min,max,step,value:cfg[key]});input.setAttribute('aria-label',label);
+ input.oninput=()=>r.querySelector('output').textContent=input.value+unit;input.oninput();input.onchange=()=>{cfg[key]=+input.value;save()};$('timing').append(r)
+ }
+ $('cable').onclick=()=>send('cable');$('mixer').onclick=()=>send('mixer');
+ $('quiet').onchange=prepareCheck;
+ $('probe').onclick=()=>checking?send('cancel'):send('probe',{source:$('quiet').value,reference:$('playing').value});
+ $('checkLink').onclick=()=>{buttons[3].click();$('diagnostic').open=true;$('diagnostic').scrollIntoView({block:'center'})};
+ $('relayInfo').onclick=()=>buttons[3].click();
+ $('search').oninput=drawList;$('exit').onclick=()=>send('exit');
+ summary();buttons[0].click()
+}
+chrome.webview.addEventListener('message',({data:d})=>{
+ if(d.icons){Object.assign(icons,d.icons);drawList();return}
+ if(d.cfg)return init(d);
+ if(d.Sources){devices=d;apps=[d.Sources,d.Players];routing();summary();drawList();return}
+ if(checking!==d.Running){checking=d.Running;$('probe').textContent=checking?'Cancel check':'Run 8-second check';prepareCheck()}
+ if(d.Result&&$('result').textContent!==d.Result)$('result').textContent=d.Result;
+ $('headline').textContent=d.Message=='Waiting for a selected app'?'Standing by':d.Message.split(' · ')[0];
+ $('headline').title=d.Message;$('state').textContent=(on?'Live input':'Monitor off')+'   /   '+d.Peak.toFixed(1)+'%';
+ amplitude=on?Math.sqrt(d.Peak/100):0;if(amplitude>0)dirty=true;samples.push(amplitude);samples.shift();
+ for(let r of rows){
+ let a=d.Levels[r.name]||0,b=d.Other[r.name]||0,other=b>a&&b>.01,raw=other?b:a;
+ r.peak=Math.max(raw,r.peak*.88);r.bar.style.width=(Math.sqrt(r.peak/100)*100)+'%';
+ r.bar.style.background=other?'#ed9d24':'#20aa82';r.value.textContent=raw.toFixed(1)+'%';
+ r.row.title=r.name+' · Monitored audio '+a.toFixed(1)+'% · Outside isolated output '+b.toFixed(1)+'%';
+ }
+});
+const canvas=$('wave'),ctx=canvas.getContext('2d');
+function paint(){
+ let w=canvas.clientWidth,h=canvas.clientHeight;
+ if(canvas.width!=w*2||canvas.height!=h*2){canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2)}
+ ctx.clearRect(0,0,w,h);
+ for(let j=0;j<36;j++){
+ let t=j/35;ctx.beginPath();
+ for(let k=0;k<=150;k++){
+ let x=k/150,y=.56+.11*t+Math.sin(9*x+2.6*t)*.08+Math.sin(14*x-3.5*t)*.09-(.44+.25*amplitude)*Math.exp(-((x-.59-.26*t)**2)/.012)+.23*Math.exp(-((x-.25-.34*t)**2)/.024);
+ y+=samples[Math.floor(x*99)]*.25*Math.cos(k*.7);
+ ctx.lineTo(w*(.34+.7*x),h*y)
+ }
+ ctx.strokeStyle='rgba(255,'+Math.round(73+90*t)+','+Math.round(29+80*t)+','+(.32+.56*t)+')';ctx.lineWidth=.85;ctx.stroke()
+ }
+}
+let dirty=true;setInterval(()=>{if(!document.hidden&&dirty){paint();dirty=amplitude>0||samples.some(v=>v>0)}},65);window.onresize=()=>dirty=true;send('ready');
+</script></html>
